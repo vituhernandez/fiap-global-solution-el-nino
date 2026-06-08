@@ -1,0 +1,117 @@
+classDiagram
+
+    class Main {
+        +main(args: String[]) void
+    }
+
+    class Menu {
+        -scanner: Scanner
+        -regiaoService: RegiaoService
+        -sateliteService: SateliteService
+        -eventoService: EventoService
+        -alertaService: AlertaService
+        +exibirMenu() void
+        -cadastrarRegiao() void
+        -cadastrarSatelite() void
+        -cadastrarEvento() void
+        -gerarAlerta() void
+        -atualizarRisco() void
+        -limparTodosDados() void
+    }
+
+    class Regiao {
+        -id: int
+        -nome: String
+        -pais: String
+        -nivelRisco: String
+        +getId() int
+        +getNome() String
+        +getPais() String
+        +getNivelRisco() String
+        +setNivelRisco(nivelRisco: String) void
+        +exibirDados() void
+    }
+
+    class Satelite {
+        -id: int
+        -nome: String
+        -tipoMonitoramento: String
+        +getId() int
+        +getNome() String
+        +getTipoMonitoramento() String
+        +exibirDados() void
+    }
+
+    class EventoClimatico {
+        -id: int
+        -tipo: String
+        -intensidade: String
+        -dataPrevista: String
+        -idRegiao: int
+        -idSatelite: int
+        +getId() int
+        +getTipo() String
+        +getIntensidade() String
+        +getDataPrevista() String
+        +getIdRegiao() int
+        +getIdSatelite() int
+        +exibirDados() void
+    }
+
+    class Alerta {
+        -id: int
+        -mensagem: String
+        -prioridade: String
+        -idEvento: int
+        +getId() int
+        +getMensagem() String
+        +getPrioridade() String
+        +getIdEvento() int
+        +exibirDados() void
+    }
+
+    class RegiaoService {
+        -regioes: List~Regiao~
+        +cadastrar(regiao: Regiao) void
+        +listar() void
+        +buscarPorId(id: int) Regiao
+        +atualizarRisco(id: int, novoRisco: String) void
+        +limpar() void
+    }
+
+    class SateliteService {
+        -satelites: List~Satelite~
+        +cadastrar(satelite: Satelite) void
+        +listar() void
+        +buscarPorId(id: int) Satelite
+        +limpar() void
+    }
+
+    class EventoService {
+        -eventos: List~EventoClimatico~
+        +cadastrar(evento: EventoClimatico) void
+        +listar() void
+        +buscarPorId(id: int) EventoClimatico
+        +limpar() void
+    }
+
+    class AlertaService {
+        -alertas: List~Alerta~
+        +gerarAlerta(alerta: Alerta) void
+        +listar() void
+        +buscarPorId(id: int) Alerta
+        +limpar() void
+    }
+
+    Main --> Menu : instancia
+    Menu --> RegiaoService : usa
+    Menu --> SateliteService : usa
+    Menu --> EventoService : usa
+    Menu --> AlertaService : usa
+    RegiaoService o-- Regiao : gerencia
+    SateliteService o-- Satelite : gerencia
+    EventoService o-- EventoClimatico : gerencia
+    AlertaService o-- Alerta : gerencia
+    EventoClimatico --> Regiao : referencia idRegiao
+    EventoClimatico --> Satelite : referencia idSatelite
+    Alerta --> EventoClimatico : referencia idEvento
