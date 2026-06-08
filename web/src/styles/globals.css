@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg: #0B1120;
+  --card: #0f1724;
+}
+
+html, body, #__next {
+  height: 100%;
+}
+
+body {
+  @apply bg-dark-blue text-white antialiased;
+}
+
+.card {
+  @apply bg-[color:var(--card)] rounded-lg p-4 shadow-md;
+}
+
+.skeleton {
+  @apply animate-pulse bg-slate-700/40 rounded;
+}

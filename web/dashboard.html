@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Climate Sentinel AI — Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>html,body,#map{height:100%}</style>
+  </head>
+  <body class="bg-[#0B1120] text-white min-h-screen">
+    <header class="border-b border-slate-800/40 py-4">
+      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+        <div class="text-2xl font-bold text-[#1E40AF]">Climate Sentinel AI</div>
+        <nav class="flex gap-4 text-slate-300">
+          <a href="dashboard.html" class="underline">Dashboard</a>
+          <a href="monitoramento.html">Monitoramento</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="simulacao.html">Simulação</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <div class="flex items-start justify-between gap-6">
+        <div>
+          <h1 class="text-4xl font-extrabold">Monitoramento Global do Super El Niño</h1>
+          <p class="mt-2 text-slate-300">Previsão, monitoramento e mitigação de impactos climáticos utilizando inteligência artificial e dados espaciais.</p>
+          <div class="mt-4 flex gap-3">
+            <a href="#map" class="px-4 py-2 bg-[#22C55E] rounded-md text-[#0B1120] font-semibold">Ver Mapa Global</a>
+            <button class="px-4 py-2 bg-[#1E40AF] rounded-md">Gerar Relatório</button>
+          </div>
+        </div>
+        <div class="w-80 bg-[#0f1724] rounded-lg p-4 shadow-md">
+          <h3 class="text-lg font-semibold">Resumo</h3>
+          <p class="mt-2 text-slate-300">Visão geral de riscos e alertas ativos.</p>
+        </div>
+      </div>
+
+      <section class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-[#0f1724] rounded-lg p-4">
+          <div class="text-sm text-slate-300">Regiões em risco</div>
+          <div class="mt-2 text-2xl font-bold">156</div>
+        </div>
+        <div class="bg-[#0f1724] rounded-lg p-4">
+          <div class="text-sm text-slate-300">Alertas ativos</div>
+          <div class="mt-2 text-2xl font-bold">48</div>
+        </div>
+        <div class="bg-[#0f1724] rounded-lg p-4">
+          <div class="text-sm text-slate-300">Países monitorados</div>
+          <div class="mt-2 text-2xl font-bold">112</div>
+        </div>
+        <div class="bg-[#0f1724] rounded-lg p-4">
+          <div class="text-sm text-slate-300">Precisão IA</div>
+          <div class="mt-2 text-2xl font-bold">94%</div>
+        </div>
+      </section>
+
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-[#0f1724] rounded-lg p-4">
+          <h2 class="text-xl font-semibold mb-2">Mapa Mundi Interativo</h2>
+          <div id="map" class="h-96 rounded"></div>
+        </div>
+        <div class="bg-[#0f1724] rounded-lg p-4">
+          <h2 class="text-xl font-semibold mb-2">Gráfico Global</h2>
+          <canvas id="globalChart"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      // Mock data
+      const countries = [
+        { code: 'BR', name: 'Brasil', lat: -14.2350, lng: -51.9253, risk: 'Alto', temp: 32.1, precip: 10, impact: 'Seca, agricultura' },
+        { code: 'AR', name: 'Argentina', lat: -38.4161, lng: -63.6167, risk: 'Médio', temp: 26.3, precip: 60, impact: 'Quebra de Safra' },
+        { code: 'PE', name: 'Peru', lat: -9.189967, lng: -75.015152, risk: 'Crítico', temp: 29.4, precip: 300, impact: 'Enchentes' },
+        { code: 'CL', name: 'Chile', lat: -35.6751, lng: -71.5430, risk: 'Alto', temp: 31.2, precip: 5, impact: 'Incêndios' }
+      ];
+
+      function riskColor(level){
+        switch(level){
+          case 'Baixo': return '#22C55E';
+          case 'Médio': return '#FACC15';
+          case 'Alto': return '#F97316';
+          case 'Crítico': return '#EF4444';
+          default: return '#94A3B8';
+        }
+      }
+
+      // Leaflet map
+      const map = L.map('map').setView([0,0],2);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{ attribution: '&copy; OpenStreetMap' }).addTo(map);
+      countries.forEach(c=>{
+        const circle = L.circleMarker([c.lat,c.lng], { radius: 10, color: riskColor(c.risk)}).addTo(map);
+        circle.bindPopup(`<strong>${c.name}</strong><br/>Nível: ${c.risk}<br/>Temp média: ${c.temp}°C<br/>Precip: ${c.precip} mm<br/>Impacto: ${c.impact}`)
+      })
+
+      // Chart.js
+      const ctx = document.getElementById('globalChart').getContext('2d');
+      const labels = Array.from({length:24}).map((_,i)=> 'M'+(i+1))
+      const data = {
+        labels,
+        datasets: [
+          { label: 'Temperatura Oceânica (°C)', data: labels.map((_,i)=>27 + Math.sin(i/3) + Math.random()), borderColor: '#FACC15', backgroundColor: 'rgba(250,204,21,0.1)', tension:0.3 },
+          { label: 'Índice El Niño', data: labels.map((_,i)=>0.5 + Math.cos(i/4)/2 + Math.random()/4), borderColor: '#1E40AF', backgroundColor: 'rgba(30,64,175,0.08)', tension:0.3 },
+          { label: 'Precipitação Global (mm)', data: labels.map((_,i)=>100 + Math.cos(i/2)*20 + Math.random()*10), borderColor: '#22C55E', backgroundColor: 'rgba(34,197,94,0.08)', tension:0.3 }
+        ]
+      };
+      new Chart(ctx, { type: 'line', data, options: { responsive: true } });
+    </script>
+  </body>
+</html>

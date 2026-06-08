@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Climate Sentinel AI — Alertas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-[#0B1120] text-white min-h-screen">
+    <header class="border-b border-slate-800/40 py-4">
+      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+        <div class="text-2xl font-bold text-[#1E40AF]">Climate Sentinel AI</div>
+        <nav class="flex gap-4 text-slate-300">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="monitoramento.html">Monitoramento</a>
+          <a href="alertas.html" class="underline">Alertas</a>
+          <a href="simulacao.html">Simulação</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold mb-4">Alertas</h1>
+      <div id="alerts" class="grid gap-4"></div>
+    </main>
+
+    <script>
+      const alerts = [
+        { id:1, title:'ALERTA CRÍTICO', region:'Brasil - Região Centro Oeste', message:'Probabilidade de seca extrema nos próximos 60 dias.', risk:0.92 },
+        { id:2, title:'ALERTA ALTO', region:'Peru - Costa', message:'Risco de enchentes localizadas.', risk:0.78 }
+      ];
+
+      function recs(prob){
+        const r = [];
+        if(prob > 0.7){ r.push('Economizar recursos hídricos'); r.push('Planejar irrigação'); r.push('Preparar equipes de emergência'); }
+        else if(prob > 0.4){ r.push('Monitorar reservatórios'); r.push('Reforçar sistemas de alerta'); }
+        else { r.push('Manter monitoramento regular'); }
+        return r;
+      }
+
+      const cont = document.getElementById('alerts');
+      alerts.forEach(a=>{
+        const card = document.createElement('div');
+        card.className = 'bg-[#0f1724] rounded-lg p-4';
+        const recList = recs(a.risk).map(r=>`<li>${r}</li>`).join('');
+        card.innerHTML = `<div class="flex items-center justify-between"><div><div class="text-sm text-slate-300 font-bold">${a.title}</div><div class="font-semibold">${a.region}</div><div class="text-slate-300 mt-2">${a.message}</div></div><div class="text-right"><div class="text-3xl font-bold">${Math.round(a.risk*100)}%</div><div class="text-sm text-slate-400">Risco estimado</div></div></div><div class="mt-3"><strong>Recomendações:</strong><ul class="list-disc ml-5 mt-2 text-slate-300">${recList}</ul></div>`;
+        cont.appendChild(card);
+      })
+    </script>
+  </body>
+</html>

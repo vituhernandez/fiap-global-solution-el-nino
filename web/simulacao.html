@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Climate Sentinel AI — Simulação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-[#0B1120] text-white min-h-screen">
+    <header class="border-b border-slate-800/40 py-4">
+      <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+        <div class="text-2xl font-bold text-[#1E40AF]">Climate Sentinel AI</div>
+        <nav class="flex gap-4 text-slate-300">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="monitoramento.html">Monitoramento</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="simulacao.html" class="underline">Simulação</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold mb-4">Simulação</h1>
+
+      <div class="bg-[#0f1724] rounded-lg p-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-sm text-slate-300">País</label>
+            <select id="country" class="mt-1 w-full bg-slate-800/40 rounded p-2">
+              <option>Brasil</option>
+              <option>Argentina</option>
+              <option>Peru</option>
+              <option>Chile</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-slate-300">Região</label>
+            <input id="region" placeholder="Região (opcional)" class="mt-1 w-full bg-slate-800/40 rounded p-2" />
+          </div>
+          <div>
+            <label class="block text-sm text-slate-300">Intensidade do El Niño</label>
+            <select id="intensity" class="mt-1 w-full bg-slate-800/40 rounded p-2">
+              <option>Fraco</option>
+              <option>Moderado</option>
+              <option>Forte</option>
+              <option>Super El Niño</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-4">
+          <button id="simulate" class="px-4 py-2 bg-[#1E40AF] rounded">Simular Cenário</button>
+        </div>
+      </div>
+
+      <div id="result" class="mt-6 hidden grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div class="mt-6 bg-[#0f1724] rounded-lg p-4">
+        <canvas id="projChart"></canvas>
+      </div>
+    </main>
+
+    <script>
+      function rnd(a,b){return a + Math.random()*(b-a)}
+      function predictDrought(){ return { probability: +(rnd(0.1,0.95)).toFixed(2), temperature: +(rnd(30,45)).toFixed(1), precipitation: +(rnd(0,20)).toFixed(1) } }
+      function predictFlood(){ return { probability: +(rnd(0.05,0.9)).toFixed(2), temperature: +(rnd(20,35)).toFixed(1), precipitation: +(rnd(50,500)).toFixed(1) } }
+      function predictCropLoss(){ return { probability: +(rnd(0.05,0.9)).toFixed(2), economicImpact: Math.round(rnd(1e5,8e8)) } }
+
+      document.getElementById('simulate').addEventListener('click', ()=>{
+        const drought = predictDrought();
+        const flood = predictFlood();
+        const loss = predictCropLoss();
+        const container = document.getElementById('result');
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="bg-[#0B1220] rounded-lg p-4"><h3 class="font-semibold">Temperatura prevista</h3><div class="text-2xl">${drought.temperature}°C</div></div>
+          <div class="bg-[#0B1220] rounded-lg p-4"><h3 class="font-semibold">Precipitação prevista</h3><div class="text-2xl">${flood.precipitation} mm</div></div>
+          <div class="bg-[#0B1220] rounded-lg p-4"><h3 class="font-semibold">Probabilidade de seca</h3><div class="text-2xl">${Math.round(drought.probability*100)}%</div></div>
+        `;
+
+        // Update projection chart
+        const labels = Array.from({length:12}).map((_,i)=> 'M'+(i+1));
+        const tempSeries = labels.map((_,i)=> drought.temperature + Math.sin(i/2));
+        const precSeries = labels.map((_,i)=> flood.precipitation + Math.cos(i/3)*10);
+        const ctx = document.getElementById('projChart').getContext('2d');
+        if(window.projChart) window.projChart.destroy();
+        window.projChart = new Chart(ctx, { type:'line', data:{ labels, datasets:[ { label:'Temperatura (°C)', data: tempSeries, borderColor:'#EF4444' }, { label:'Precipitação (mm)', data: precSeries, borderColor:'#22C55E' } ] }, options:{ responsive:true } });
+      })
+    </script>
+  </body>
+</html>
